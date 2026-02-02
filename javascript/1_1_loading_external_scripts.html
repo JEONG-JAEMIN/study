@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Document</title>
+        <script src="1_2_main.js" defer></script>
+
+        <!--
+        외부스크립트 연결 방법(Loading External Scripts. i.e Linking External Scripts)
+
+        1) head에 포함하는 방법
+            | parsing HTML |          blocked           | parsing HTML  |
+                           | fetching js | executing js | 
+                                                                       ⬆️
+                                                                       page is ready
+
+            단점: xxx.js size가 크다면 사용자가 해당 페이지를 보는데 시간이 많이 걸림.
+            
+            <script src="object.js"></script>                
+        -->
+
+
+        <!-- 
+        3) defer: parsing하다가 해당 구문을 만다면 xxx.js를 다운로드하도록 명령해놓고 paring을 완료한 후 
+                  사용자에게 해당 페이지를 보여준 후 다운로드한 파일을 ❗"선언한(추가한) 순서"로(async와의 차이점) 
+                  ❗"DOMContentLoaded" 이벤트 발생전에 차레차레 실행 한다. 
+                  따라서 여러개의 .js 파일을 선언한 경우 순서에 의존적인 문제를 해결할 수 있다.
+                  👉 가장 효율적이고 안전한 방법임
+            case 1)
+            |           parsing HTML            | executingg js |
+                | fetching js |
+                                               ⬆️
+                                               page is ready
+
+            case 2)
+            |               parsing HTML                                | executing a.js | executing b.js | executing c.js |
+                |       fetching a.js           |
+                | fetching b.js |
+                |                                   fetching c.js       |   
+                                                                       ⬆️
+                                                                       page is ready            
+
+            <script defer src="a.js"></script>
+            <script defer src="b.js"></script>
+            <script defer src="c.js"></script>                
+        -->
+            
+        
+        <!-- 
+        4) async: async는 boolean타입의 속성값이므로 선언하는 것만으로도 true로 설정되며 바로 사용가능하며, 
+                  'load-first' order 즉, parsing하다가 해당 구문을 만다면 xxx.js를 다운로드하게 해놓고 
+                  paring을 계속하다가, 다운로드 완료 통보 받으면 다운 받은 것을 실행하기 위해 
+                  ❗block 되고(실행할 때 DOM 조작을 할 수 있으므로), 실행 완료후에 parsing을 계속 수행한다.
+                  따라서, 여러개의 xxx.js 파일을 선언한 경우 순서에 의존적이라면  문제가 발생할 수 있다.
+            case 1)
+            | parsing HTML    | ❗blocked      | parsing HTML  |
+                | fetching js | ❗executing js |
+                                                            ⬆️
+                                                            page is ready        
+
+            case 2)
+            | parsing HTML      |   ❗ blocked      |   ❗ blocked             | parsing HTML     |    ❗ blocked          | parsing HTML  |
+                |       fetching a.js               |   ❗ executing a.js      | 
+                | fetching b.js |   ❗ executing b.js   |
+                |                                       fetching c.js                              |    ❗ executing c.js   |
+                                                                                                                                           ⬆️  
+                                                                                                                                           page is ready            
+
+            단점: fetching이 parsing하는 동안 병렬로 이루어 지므로 2)번처럼 body끝에 사용하는 것보다는 
+                 다운로드 시간을 절약할 수 있지만, parsing이 완료되지 않았으므로 DOM 요소 조작 같은 일을 수행하면 
+                 원하지 않는 결과가 발생할 수 있다.
+            <script async src="object.js"></script>                
+        -->
+
+
+        <!-- 
+        5) Dynamic script: 'async' 속성을 부여한 것처럼 행동하나, async 속성을 false로 변경가능하다.
+            function loadScript(src, async) {
+                let script = document.createElement('script');
+                script.src = src;
+                script.async = false;
+                document.body.append(script);
+            }
+
+            loadScript("object1.js", false)
+            loadScript("object2.js", false)    
+        -->
+
+    </head>
+    <body>
+        <div></div>
+        
+        <!-- 
+        2) body 끝에 포함하는 방법
+            | parsing HTML  | fetching js | executing js |
+                            ↑
+                           ➡️ page is ready
+
+            단점: 사용자가 해당 컨텐츠를 빨리 볼수는 있으나, 웹사이트가 해당 자바스크립트에 의존적이라면
+                 즉, 서버에서 데이타를 받아온다던지, DOM 요소를 예쁘게 꾸며준다던지 한다면 사용자가 의미있는 
+                 컨텐츠를 보기 위해서는 자바스크립트를 이용해 fetching과 executing 시간을 기다려야 함.
+            
+            <script src="object.js"></script>
+        -->
+        
+    </body>
+</html>
